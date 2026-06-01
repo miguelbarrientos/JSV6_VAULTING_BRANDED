@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSv6 Vaulting Branded | PayPal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ═══════════════════════════════════════════════════════════
+       ENV BAR — gradiente azul PayPal con pill toggle Sandbox/Live
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="env-bar" class="env-bar" role="region" aria-label="PayPal environment selector">
+    <div class="env-bar-inner">
+      <!-- Hamburger toggle: visible solo en mobile, abre el panel de pills -->
+      <button
+        id="mobile-menu-toggle"
+        class="mobile-menu-toggle"
+        type="button"
+        aria-label="Open settings menu"
+        data-i18n-aria-label="aria_open_menu"
+        aria-controls="env-bar-pills"
+        aria-expanded="false">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="4" y1="7"  x2="20" y2="7"  stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="4" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <!--
+        Pills (ENV / Currency / Neg Test / AMT). En desktop se ven inline en
+        el header. En mobile se ocultan y aparecen como dropdown debajo del
+        bar cuando se toca el icono hamburguesa.
+      -->
+      <div class="env-bar-pills" id="env-bar-pills">
+        <!--
+          ENV se envuelve en .env-field para que en mobile tenga el mismo
+          layout que las demás filas (label izquierda, control derecha).
+          En desktop la pill cae alineada al label igual que antes.
+        -->
+        <div class="env-field env-field-env">
+          <span class="env-bar-label">ENV</span>
+          <div class="env-toggle" role="radiogroup" aria-label="PayPal Environment">
+            <input type="radio" id="env-sandbox" name="paypal-env" value="sandbox" checked>
+            <label for="env-sandbox" class="env-pill">Sandbox</label>
+            <input type="radio" id="env-live" name="paypal-env" value="live">
+            <label for="env-live" class="env-pill">Live</label>
+          </div>
+        </div>
+
+        <div class="env-field">
+          <span class="env-field-label" data-i18n="env_currency_label">Currency</span>
+          <div class="env-toggle" role="radiogroup" aria-label="Currency">
+            <input type="radio" id="curr-mxn" name="currency" value="MXN" checked>
+            <label for="curr-mxn" class="env-pill">MXN</label>
+            <input type="radio" id="curr-usd" name="currency" value="USD">
+            <label for="curr-usd" class="env-pill">USD</label>
+          </div>
+        </div>
+
+        <div class="env-field">
+          <span class="env-field-label" data-i18n="env_neg_test_label">Neg Test</span>
+          <div class="env-toggle" role="radiogroup" aria-label="Negative testing mode">
+            <input type="radio" id="neg-none" name="neg-test" value="none" checked>
+            <label for="neg-none" class="env-pill" data-i18n="env_neg_no">NO</label>
+            <input type="radio" id="neg-decline" name="neg-test" value="INSTRUMENT_DECLINED">
+            <label for="neg-decline" class="env-pill" data-i18n="env_neg_issuer">Issuer</label>
+            <input type="radio" id="neg-refuse" name="neg-test" value="TRANSACTION_REFUSED">
+            <label for="neg-refuse" class="env-pill" data-i18n="env_neg_risk">Risk</label>
+          </div>
+        </div>
+
+        <div class="env-field">
+          <!-- id="amt-label" — el sufijo (MXN/USD) y el prefijo (AMT/MONTO)
+               se actualizan dinámicamente desde updateAmtLabel() -->
+          <span class="env-field-label" id="amt-label">AMT MXN</span>
+          <input id="amount" class="env-input" type="number" min="1" step="0.01" value="500.00">
+        </div>
+      </div>
+
+      <!-- Actions (siempre visibles en header, mobile y desktop) -->
+      <div class="env-bar-actions">
+        <!-- Selector de idioma EN | ES — siempre visible, persiste en
+             localStorage y aplica i18n al instante (sin reload). -->
+        <div class="env-toggle lang-toggle" role="radiogroup" aria-label="Language">
+          <input type="radio" id="lang-en" name="lang" value="en">
+          <label for="lang-en" class="env-pill">EN</label>
+          <input type="radio" id="lang-es" name="lang" value="es" checked>
+          <label for="lang-es" class="env-pill">ES</label>
+        </div>
+        <button id="reset-button" class="reset-btn" type="button" data-i18n="btn_reset">Reset</button>
+        <button id="creds-button" class="reset-btn" type="button" title="Edit PayPal credentials">CREDS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER con logo PayPal real (SVG inline)
+       ═══════════════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 124 33" xmlns="http://www.w3.org/2000/svg" aria-label="PayPal">
+          <path fill="#003087" d="M46.211 6.749h-6.839a.95.95 0 0 0-.939.802l-2.766 17.537a.57.57 0 0 0 .564.658h3.265a.95.95 0 0 0 .939-.803l.746-4.73a.95.95 0 0 1 .938-.803h2.165c4.505 0 7.105-2.18 7.784-6.5.306-1.89.013-3.375-.872-4.415-.972-1.142-2.696-1.746-4.985-1.746zm.789 6.405c-.374 2.454-2.249 2.454-4.062 2.454h-1.032l.724-4.583a.57.57 0 0 1 .563-.481h.473c1.235 0 2.4 0 3.002.704.359.42.469 1.044.332 1.906zM66.654 13.075h-3.275a.57.57 0 0 0-.563.481l-.145.916-.229-.332c-.709-1.029-2.29-1.373-3.868-1.373-3.619 0-6.71 2.741-7.312 6.586-.313 1.918.132 3.752 1.22 5.031.998 1.176 2.426 1.666 4.125 1.666 2.916 0 4.533-1.875 4.533-1.875l-.146.91a.57.57 0 0 0 .562.66h2.95a.95.95 0 0 0 .939-.803l1.77-11.209a.568.568 0 0 0-.561-.658zm-4.565 6.374c-.316 1.871-1.801 3.127-3.695 3.127-.951 0-1.711-.305-2.199-.883-.484-.574-.668-1.391-.514-2.301.295-1.855 1.805-3.152 3.67-3.152.93 0 1.686.309 2.184.892.499.589.697 1.411.554 2.317zM84.096 13.075h-3.291a.954.954 0 0 0-.787.417l-4.539 6.686-1.924-6.425a.953.953 0 0 0-.912-.678h-3.234a.57.57 0 0 0-.541.754l3.625 10.638-3.408 4.811a.57.57 0 0 0 .465.9h3.287a.949.949 0 0 0 .781-.408l10.946-15.8a.57.57 0 0 0-.468-.895z"/>
+          <path fill="#009cde" d="M94.992 6.749h-6.84a.95.95 0 0 0-.938.802l-2.766 17.537a.569.569 0 0 0 .562.658h3.51a.665.665 0 0 0 .656-.562l.785-4.971a.95.95 0 0 1 .938-.803h2.164c4.506 0 7.105-2.18 7.785-6.5.307-1.89.012-3.375-.873-4.415-.971-1.142-2.694-1.746-4.983-1.746zm.789 6.405c-.373 2.454-2.248 2.454-4.062 2.454h-1.031l.725-4.583a.568.568 0 0 1 .562-.481h.473c1.234 0 2.4 0 3.002.704.359.42.468 1.044.331 1.906zM115.434 13.075h-3.273a.567.567 0 0 0-.562.481l-.145.916-.23-.332c-.709-1.029-2.289-1.373-3.867-1.373-3.619 0-6.709 2.741-7.311 6.586-.312 1.918.131 3.752 1.219 5.031 1 1.176 2.426 1.666 4.125 1.666 2.916 0 4.533-1.875 4.533-1.875l-.146.91a.57.57 0 0 0 .564.66h2.949a.95.95 0 0 0 .938-.803l1.771-11.209a.571.571 0 0 0-.565-.658zm-4.565 6.374c-.314 1.871-1.801 3.127-3.695 3.127-.949 0-1.711-.305-2.199-.883-.484-.574-.666-1.391-.514-2.301.297-1.855 1.805-3.152 3.67-3.152.93 0 1.686.309 2.184.892.501.589.699 1.411.554 2.317zM119.295 7.23l-2.807 17.858a.569.569 0 0 0 .562.658h2.822c.469 0 .867-.34.939-.803l2.768-17.536a.57.57 0 0 0-.562-.659h-3.16a.571.571 0 0 0-.562.482z"/>
+          <path fill="#003087" d="M7.266 29.154l.523-3.322-1.165-.027H1.061L4.927 1.292a.316.316 0 0 1 .314-.268h9.38c3.114 0 5.263.648 6.385 1.927.526.6.861 1.227 1.023 1.917.17.724.173 1.589.007 2.644l-.012.077v.676l.526.298a3.69 3.69 0 0 1 1.065.812c.45.513.741 1.165.864 1.938.127.795.085 1.741-.123 2.812-.24 1.232-.628 2.305-1.152 3.183a6.547 6.547 0 0 1-1.825 2c-.696.494-1.523.869-2.458 1.109-.906.236-1.939.355-3.072.355h-.73c-.522 0-1.029.188-1.427.525a2.21 2.21 0 0 0-.744 1.328l-.055.299-.924 5.855-.042.215c-.011.068-.03.102-.058.125a.155.155 0 0 1-.096.035H7.266z"/>
+          <path fill="#009cde" d="M23.048 7.667c-.028.179-.06.362-.096.55-1.237 6.351-5.469 8.545-10.874 8.545H9.326c-.661 0-1.218.48-1.321 1.132L6.596 26.83l-.399 2.533a.704.704 0 0 0 .695.814h4.881c.578 0 1.069-.42 1.16-.99l.048-.248.919-5.832.059-.32c.09-.572.582-.992 1.16-.992h.73c4.729 0 8.431-1.92 9.513-7.476.452-2.321.218-4.259-.978-5.622a4.667 4.667 0 0 0-1.336-1.03z"/>
+          <path fill="#012169" d="M21.754 7.151a9.757 9.757 0 0 0-1.203-.267 15.284 15.284 0 0 0-2.426-.177h-7.352a1.172 1.172 0 0 0-1.159.992L8.05 17.605l-.045.289a1.336 1.336 0 0 1 1.321-1.132h2.752c5.405 0 9.637-2.195 10.874-8.545.037-.188.068-.371.096-.55a6.594 6.594 0 0 0-1.017-.429 9.045 9.045 0 0 0-.277-.087z"/>
+          <path fill="#003087" d="M9.614 7.699a1.169 1.169 0 0 1 1.159-.991h7.352c.871 0 1.684.057 2.426.177a9.757 9.757 0 0 1 1.481.353c.365.121.704.264 1.017.429.368-2.347-.003-3.945-1.272-5.392C20.378.682 17.853 0 14.622 0h-9.38c-.66 0-1.223.48-1.325 1.133L.01 25.898a.806.806 0 0 0 .795.932h5.791l1.454-9.225 1.564-9.906z"/>
+        </svg>
+        <div class="brand-text">
+          <strong>JSv6 Vaulting Branded</strong>
+          <span data-i18n="header_subtitle">Save PayPal · Single-step capture · Vault</span>
+        </div>
+      </div>
+      <nav aria-label="Demo sections">
+        <span data-i18n="nav_jsv6_sdk">JSv6 SDK</span>
+        <span data-i18n="nav_vault">Vault</span>
+        <span data-i18n="nav_installments">Installments</span>
+        <span data-i18n="nav_single_capture">Single capture</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN
+       ═══════════════════════════════════════════════════════════ -->
+  <main class="wrapper">
+    <div id="notification" class="notice"></div>
+
+    <section class="layout">
+      <div class="checkout">
+        <section class="panel">
+          <h2 data-i18n="panel_paypal_payment">PayPal payment</h2>
+
+          <div id="saved-tokens-section">
+            <h3 data-i18n="saved_accounts_heading">Saved PayPal accounts</h3>
+            <!--
+              Lista de cuentas guardadas + un item especial "Add or change"
+              al final. Cada item es una <div class="token-card"> con
+              role="radio" — toda la tarjeta es clickable. La selección se
+              gestiona en app.js (no usa <input type="radio">).
+            -->
+            <div id="saved-tokens-container" role="radiogroup" aria-label="Payment method"></div>
+
+            <div id="saved-token-installments" class="form-group">
+              <label for="saved-token-installments-select" data-i18n="installments_label">Installments</label>
+              <select id="saved-token-installments-select" class="form-control" disabled>
+                <option value="" data-i18n="installments_default">Select an account to see options</option>
+              </select>
+            </div>
+
+            <button id="saved-token-pay-button" class="pp-button" type="button" style="display: none;" data-i18n="pay_with_saved">
+              Pay with saved PayPal account
+            </button>
+          </div>
+
+          <!--
+            Contenedor del botón amarillo JSv6 (paypal-payments component).
+            Sin atributo `type` — el SDK auto-detecta el label correcto
+            para el save flow (NO "Pagar con PayPal").
+            Solo se muestra cuando el item "Add or change" está seleccionado.
+          -->
+          <div id="vault-button-container">
+            <div id="paypal-button-wrapper">
+              <paypal-button id="paypal-vault-button" hidden></paypal-button>
+            </div>
+          </div>
+
+          <div class="payment-summary" aria-live="polite">
+            <span data-i18n="summary_plan">Selected plan</span>
+            <strong id="summary-plan" data-i18n="single_payment">Single payment</strong>
+            <span data-i18n="summary_monthly">Installment monthly</span>
+            <strong id="summary-fee">$0.00 MXN</strong>
+            <div class="summary-total">
+              <span data-i18n="summary_total">Final total</span>
+              <strong id="summary-total">$500.00 MXN</strong>
+            </div>
+          </div>
+
+          <div id="loader" class="loader" aria-hidden="true"></div>
+        </section>
+
+        <section id="result" class="result" aria-live="polite"></section>
+      </div>
+
+      <aside class="logs" aria-label="API and client logs">
+        <div class="logs-header">
+          <h2 data-i18n="logs_title">API / Client logs</h2>
+          <button id="clear-logs-button" type="button" data-i18n="logs_clear">Clear</button>
+        </div>
+        <div id="log-stream" class="log-stream">
+          <div class="empty-logs">
+            <span data-i18n="logs_empty_line1">PayPal API + JSv6 SDK events will appear here.</span><br>
+            <span data-i18n="logs_empty_line2">Click each entry to expand request and response.</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MODAL — Editor de credenciales
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="creds-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="creds-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="creds-modal-title" data-i18n="creds_title">PayPal credentials</h2>
+        <button class="modal-close" id="creds-close" type="button"
+                aria-label="Close" data-i18n-aria-label="creds_close_aria">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-hint" data-i18n="creds_hint">
+          Values are saved in the server .env. The client_secret stays server-side.
+        </p>
+
+        <div class="creds-grid">
+          <!-- Nota: legend "Vault", labels "Customer ID/Client ID/Client Secret/
+               Merchant ID" y los nombres de entornos "Sandbox/Live" se MANTIENEN
+               en inglés en ambos idiomas — son nombres de productos/APIs/campos. -->
+          <fieldset class="creds-block creds-shared">
+            <legend>Vault</legend>
+            <label>
+              <span>Customer ID</span>
+              <input type="text" id="cred-customer-id" autocomplete="off" spellcheck="false">
+            </label>
+          </fieldset>
+
+          <fieldset class="creds-block creds-sandbox">
+            <legend>Sandbox</legend>
+            <label>
+              <span>Client ID</span>
+              <input type="text" id="cred-sandbox-client-id" autocomplete="off" spellcheck="false">
+            </label>
+            <label>
+              <span>Client Secret</span>
+              <div class="cred-secret-row">
+                <input type="password" id="cred-sandbox-client-secret" autocomplete="off" spellcheck="false">
+                <button type="button" class="cred-eye" data-target="cred-sandbox-client-secret"
+                        title="Show / hide secret"
+                        aria-label="Show or hide sandbox client secret"
+                        data-i18n-aria-label="creds_show_sandbox_aria">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </label>
+            <label>
+              <span>Merchant ID</span>
+              <input type="text" id="cred-sandbox-merchant-id" autocomplete="off" spellcheck="false">
+            </label>
+          </fieldset>
+
+          <fieldset class="creds-block creds-live">
+            <legend>Live</legend>
+            <label>
+              <span>Client ID</span>
+              <input type="text" id="cred-live-client-id" autocomplete="off" spellcheck="false">
+            </label>
+            <label>
+              <span>Client Secret</span>
+              <div class="cred-secret-row">
+                <input type="password" id="cred-live-client-secret" autocomplete="off" spellcheck="false">
+                <button type="button" class="cred-eye" data-target="cred-live-client-secret"
+                        title="Show / hide secret"
+                        aria-label="Show or hide live client secret"
+                        data-i18n-aria-label="creds_show_live_aria">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </label>
+            <label>
+              <span>Merchant ID</span>
+              <input type="text" id="cred-live-merchant-id" autocomplete="off" spellcheck="false">
+            </label>
+          </fieldset>
+        </div>
+
+        <p id="creds-status" class="creds-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-secondary" id="creds-cancel" type="button" data-i18n="btn_cancel">Cancel</button>
+        <button class="btn-primary" id="creds-save" type="button" data-i18n="btn_save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

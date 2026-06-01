@@ -1,0 +1,16 @@
+{
+  "name": "jsv6-vaulting-branded",
+  "version": "1.0.0",
+  "description": "PayPal JSv6 Vaulting Branded demo — server-side (Express + native fetch, Node >=18). Tokeniza cuentas PayPal con el botón amarillo (createPayPalSavePaymentSession, VAULT_WITHOUT_PAYMENT) y paga con single-step capture usando payment_source.token.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2"
+  }
+}
